@@ -1,13 +1,11 @@
-import 'package:Angel/Screens/main_pages/profiles.dart';
+import 'package:Angel/Screens/main_pages/profiePage.dart';
 import 'package:alan_voice/alan_voice.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:hexcolor/hexcolor.dart';
 
 import '../../controller/mainpage_controller.dart';
-import 'WidgtsMaking/pickPackage.dart';
+import 'components/pickPackage.dart';
 
 class pageExplore extends StatefulWidget {
   const pageExplore({Key? key}) : super(key: key);
@@ -70,26 +68,27 @@ class _pageExploreState extends State<pageExplore> {
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              color: HexColor("#9E98AF"),
+              color: HexColor("#ffffff"),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Padding(
-              padding: EdgeInsets.only(top: 50),
+              padding: const EdgeInsets.only(top: 50),
               child: Center(
                   child: Column(
                 children: [
                   const Text(
                     "You can choose one of our packages:",
-                    style: TextStyle(color: Colors.white, fontSize: 18),
+                    style: TextStyle(color: Colors.black54, fontSize: 18),
                     textAlign: TextAlign.center,
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(8.0),
+                    padding: const EdgeInsets.fromLTRB(40, 20, 40, 20),
                     child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.amber,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
+                      width: double.maxFinite,
+                      decoration: BoxDecoration(
+                        color: Colors.amber,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.all(10.0),
                         child: InkWell(
@@ -100,15 +99,15 @@ class _pageExploreState extends State<pageExplore> {
                               children: const [
                                 Text(
                                   "Click to activate AI Assistance!",
-                                  style:
-                                      TextStyle(fontSize: 16, color: Colors.black54),
+                                  style: TextStyle(
+                                      fontSize: 16, color: Colors.black54),
                                   textAlign: TextAlign.center,
                                 ),
                                 Padding(padding: EdgeInsets.all(4)),
                                 Text(
                                   "Dont forget to turn it off once Done.",
-                                  style:
-                                      TextStyle(fontSize: 7, color: Colors.black54),
+                                  style: TextStyle(
+                                      fontSize: 7, color: Colors.black54),
                                   textAlign: TextAlign.center,
                                 ),
                               ],
@@ -127,7 +126,7 @@ class _pageExploreState extends State<pageExplore> {
               return InkWell(
                   onTap: () {
                     mainPageController.setPackage(NameList[index].toString());
-                    Get.off(() => profiePage());
+                    Get.to(() => const profies());
                   },
                   child: PicPackage(
                     ImgsList[index],
