@@ -1,104 +1,121 @@
+# Angel Tour Guide
 
-# Angel Tour Guide for Disabilities in Malaysia
+**A Flutter and Firebase travel-booking app for Malaysia, built around travellers with disabilities: choose a destination, budget, duration and tour guide, with an in-app voice assistant.**
 
-## Overview
+[![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)](https://dart.dev)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
+[![State](https://img.shields.io/badge/state-GetX-purple)](https://pub.dev/packages/get)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/Syf-Almjd/Angel_Tour_Guide)](https://github.com/Syf-Almjd/Angel_Tour_Guide/commits)
+[![Stars](https://img.shields.io/github/stars/Syf-Almjd/Angel_Tour_Guide?style=flat)](https://github.com/Syf-Almjd/Angel_Tour_Guide/stargazers)
 
-Welcome to the Angel Tour Guide app, a compassionate and accessible platform designed to empower individuals with disabilities to explore and enjoy Malaysia. This Flutter-based application aims to provide a seamless and inclusive travel experience, offering essential information and assistance for users with varying accessibility needs.
+> **Academic project (2023).** Built as a student project around a Malaysian travel-agency scenario. It is a working prototype of the booking flow, not a production service. The payment screen only displays transfer details and a reference code; no payment is processed in the app.
+
+## What it does
+
+A traveller signs up, states their profile (including the type of disability, if any), and walks through a short wizard to request a trip. The request is stored in Cloud Firestore as an order that an admin account can review.
 
 ## Features
 
-### 1. Accessible Attractions
-
-- **Explore Accessible Places:** Discover tourist attractions, restaurants, and public spaces that are disability-friendly.
-- **Accessibility Ratings:** Access detailed information about the accessibility features of each location, including ramps, elevators, and restroom facilities.
-
-### 2. Customized Itineraries
-
-- **Tailored Tours:** Create personalized itineraries based on your accessibility requirements and preferences.
-- **Real-time Navigation:** Navigate through tourist spots with step-by-step directions and information about accessible transportation options.
-
-### 3. Emergency Assistance
-
-- **SOS Button:** Quickly access emergency services and support in case of unforeseen situations.
-- **Locate Nearby Help:** Find the nearest accessible facilities, hospitals, and assistance points.
-
-### 4. Community Support
-
-- **Connect with Others:** Join a supportive community of travelers with disabilities to share experiences and recommendations.
-- **Accessibility Reviews:** Contribute by providing accessibility reviews for different locations and attractions.
-
-### 5. Language and Communication
-
-- **Multilingual Support:** Access information in multiple languages to cater to a diverse user base.
-- **Communication Aid:** Utilize in-app features to assist with communication for users with speech or hearing impairments.
-
-## Getting Started
-
-To experience the Angel Tour Guide app:
-
-1. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/Syf-Almjd/Angel_Tour_Guide.git
-   ```
-
-2. **Navigate to the Project Directory:**
-   ```bash
-   cd Angel_Tour_Guide
-   ```
-
-3. **Install Dependencies:**
-   ```bash
-   flutter pub get
-   ```
-
-4. **Run the App:**
-   ```bash
-   flutter run
-   ```
+- **Onboarding slider** and **email/password authentication** (Firebase Auth).
+- **Three-step sign-up flow** that records the user's profile and disability type (blind, deaf, paralysis, intellectual, other, or none) in Firestore.
+- **Trip wizard** - pick a destination (seven Malaysian locations such as Kundasang, Kuching, Penang, Langkawi, Miri), a budget (RM100 to RM5000, or open) and a duration (one day to three weeks).
+- **Packages A to E** as an alternative to a custom trip, and **tour-guide profiles** to choose from.
+- **Payment and receipt step** - generates a reference code, collects receipt contact details and writes the order to the Firestore `Orders` collection.
+- **Feedback page** and **admin page** that lists and deletes orders.
+- **Voice assistant** via the Alan AI SDK (`alan_voice`), activated from the home screen.
 
 ## Screenshots
 
-![BackLogoAngel](https://github.com/Syf-Almjd/Angel_Tour_Guide/assets/70374999/a16e8530-19ce-4024-b532-51725152a29b)
+| | | | |
+|---|---|---|---|
+| <img src="assets/screenshots/1.png" width="150"> | <img src="assets/screenshots/2.png" width="150"> | <img src="assets/screenshots/3.png" width="150"> | <img src="assets/screenshots/4.png" width="150"> |
+| <img src="assets/screenshots/5.png" width="150"> | <img src="assets/screenshots/6.png" width="150"> | <img src="assets/screenshots/7.png" width="150"> | <img src="assets/screenshots/8.png" width="150"> |
 
+## Tech stack
 
-| Screenshot 1                              | Screenshot 2                              | Screenshot 3                              |
-|-------------------------------------------|-------------------------------------------|-------------------------------------------|
-| ![Screenshot 1](assets/screenshots/1.png) | ![Screenshot 2](assets/screenshots/2.png) | ![Screenshot 3](assets/screenshots/3.png) |
+| Area | Technology |
+|---|---|
+| Framework | Flutter (Dart `>=2.18.4 <3.0.0`) |
+| State / navigation | GetX (`get`) controllers |
+| Backend | Firebase Auth, Cloud Firestore |
+| Voice | Alan AI (`alan_voice`) |
+| UI | `google_fonts`, `hexcolor`, `intro_slider`, `percent_indicator` |
+| Utilities | `email_validator`, `clipboard`, `url_launcher`, `permission_handler` |
 
-| Screenshot 4                              | Screenshot 5                              | Screenshot 6                              |
-|-------------------------------------------|-------------------------------------------|-------------------------------------------|
-| ![Screenshot 4](assets/screenshots/4.png) | ![Screenshot 5](assets/screenshots/5.png) | ![Screenshot 6](assets/screenshots/6.png) |
+## Architecture
 
-| Screenshot 7                              | Screenshot 8                              |
-|-------------------------------------------|-------------------------------------------|
-| ![Screenshot 4](assets/screenshots/7.png) | ![Screenshot 5](assets/screenshots/8.png) |
+```mermaid
+flowchart TD
+    A["main.dart<br/>Firebase init + GetMaterialApp"] --> B{"AuthPage<br/>authStateChanges()"}
+    B -->|"signed out"| C["IntroSlider"]
+    C --> D["Login / Sign-up flow (3 steps)"]
+    D -->|"Firebase Auth"| FA[("Auth")]
+    D -->|"profile + disability type"| FU[("Firestore: Users")]
+    B -->|"signed in"| E["Home"]
+    B -->|"admin account"| ADM["Admin: orders list"]
+    E --> W["Trip wizard<br/>destination, budget, duration"]
+    W --> P["Package / tour guide"]
+    P --> PAY["Payment + receipt code"]
+    PAY --> FO[("Firestore: Orders")]
+    ADM --> FO
+    E -.-> V["Alan AI voice assistant"]
+```
 
+`mainpageController` (GetX) holds the wizard selections and writes the final order in `postFinishDetails()`.
 
+## Project structure
 
-One of the unique features of Angel Tour Guide is its accessibility feature, which includes features such as text-to-speech and voice navigation, providing a smooth and easy experience for users who are visually impaired. Furthermore, the app provides detailed information about accessibility accommodations, such as wheelchair ramps and accessible washrooms, allowing users to plan their visits accordingly.
+```text
+Angel_Tour_Guide/
+├── lib/
+│   ├── main.dart
+│   ├── api/firebase_options.dart
+│   ├── controller/                 # GetX controllers (wizard state, sign-up, flow)
+│   ├── components/                 # shared widgets, Alan AI wrapper
+│   ├── intro/                      # onboarding slider
+│   └── Screens/
+│       ├── login/  signup/         # auth and 3-step sign-up flow
+│       ├── homepage/
+│       └── main_pages/             # destination, budget, duration, package,
+│                                   # tour guide, payment, feedback, admin
+├── assets/                         # images, GIFs, screenshots
+├── android/ ios/ web/ ...          # platform runners
+└── pubspec.yaml
+```
 
+## Getting started
 
-![image](https://github.com/Syf-Almjd/Angel_Tour_Guide/assets/70374999/baf9ef29-12fe-4a8e-80d1-f91301337173)
+**Prerequisites:** Flutter SDK (this project targets the Dart 2.18 era, so a recent SDK may need `flutter pub upgrade` and minor migration) and your own Firebase project.
 
+```bash
+git clone https://github.com/Syf-Almjd/Angel_Tour_Guide.git
+cd Angel_Tour_Guide
+flutter pub get
+```
 
+**Firebase setup.** The repository currently contains the original project's client configuration (`lib/api/firebase_options.dart`, `GoogleService-Info.plist`). Client config values are public identifiers, but you should **use your own Firebase project** rather than the original one:
 
-## Requirements
+```bash
+dart pub global activate flutterfire_cli
+flutterfire configure --out=lib/api/firebase_options.dart
+```
 
-- Flutter 2.0.0 or later
-- Dart 2.12.0 or later
-- GPS and internet connection for location-based features
+Enable Email/Password sign-in and Firestore, update the project name passed to `Firebase.initializeApp` in `main.dart`, and replace the hard-coded admin user ID in `lib/Screens/login/components/auth_page.dart` with your own. Create your own Alan AI project key for `lib/components/AlanAITalk.dart` if you want the voice assistant.
 
-## Contributing
+```bash
+flutter run
+```
 
-Your contributions are valuable! If you have suggestions, feature requests, or encounter issues, please open an issue or submit a pull request.
+I have not built this project against a current Flutter SDK.
 
-## License
+## Status
 
-This project is licensed under the [MIT License](https://opensource.org/license/mit/).
+Student prototype; no further development planned. Destinations, packages and tour-guide profiles are static sample content.
 
-## Contact
+## Author
 
-For support or inquiries, please contact me at syfalmjd11@gmail.com.
+**Saif Almajd** - full-stack / Flutter engineer. GitHub: [@Syf-Almjd](https://github.com/Syf-Almjd)
 
-Thank you for choosing Angel Tour Guide. We hope it enhances your travel experiences in Malaysia!
-
+Released under the [MIT License](LICENSE).
